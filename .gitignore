@@ -1,0 +1,18 @@
+# CMake / Geant4 build output (regenerate with cmake + make)
+src/build/
+build/
+# Simulation run artifacts
+*.root
+sim_run_log.txt
+sim_run_pid.txt
+sim_run_status.txt
+# User-generated output
+exported_spectra/*
+saved_parameters/*
+!exported_spectra/.gitkeep
+!saved_parameters/.gitkeep
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp

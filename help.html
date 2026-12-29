@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GARUDA — User Manual</title>
+<link rel="stylesheet" href="help/style.css">
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <h1>GARUDA</h1>
+    <p class="expand"><b>G</b>eant4 <b>A</b>nd <b>R</b>oot-based <b>U</b>tility for <b>D</b>etection and <b>A</b>nalysis</p>
+    <p class="tagline">
+      A graphical front end for a Geant4 gamma-ray detector simulation. GARUDA builds the
+      simulation, runs it with the geometry and source you describe, then plots, measures,
+      and exports the resulting energy-deposition spectrum.
+    </p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="pagenav">
+  <a href="help.html" class="here">Overview</a>
+  <a href="help/controls.html">Controls</a>
+  <a href="help/panels.html">Panels</a>
+  <a href="help/batch.html">Batch mode</a>
+  <a href="help/files.html">Files</a>
+  <a href="help/notes.html">Notes &amp; troubleshooting</a>
+</nav>
+
+<h2>Before you start</h2>
+
+<p>
+  GARUDA needs Geant4 (11.0 or newer) and ROOT installed, and it needs Geant4's environment
+  sourced in the same shell you launch it from:
+</p>
+
+<pre><code>source /path/to/geant4/bin/geant4.sh
+root GARUDA.cpp</code></pre>
+
+<p>
+  If <code>geant4-config --version</code> returns nothing, GARUDA prints an error and exits
+  immediately. Run it from the project root — it looks for <code>src/build</code> and
+  <code>src/sim</code> relative to the current directory.
+</p>
+
+<div class="note">
+  <p>
+    <strong>Watch the terminal.</strong> Almost all of GARUDA's output goes there, not to the
+    window: errors, the exact command being executed, and simulation progress.
+  </p>
+</div>
+
+<h2>Where everything is</h2>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Page</th><th>What's on it</th></tr></thead>
+  <tbody>
+    <tr><td><a href="help/controls.html">Controls</a></td><td>Every control in the four columns, what it means, and when it greys out</td></tr>
+    <tr><td><a href="help/panels.html">Panels</a></td><td>The Information panel's distances and post-export efficiencies, and the click-to-explain Control Info panel</td></tr>
+    <tr><td><a href="help/batch.html">Batch mode</a></td><td>Sweeping one quantity, isotope/material batches, and the summary file</td></tr>
+    <tr><td><a href="help/files.html">Files</a></td><td>Saving and loading <code>.gset</code> settings, how spectra are named, and what an exported spectrum contains</td></tr>
+    <tr><td><a href="help/notes.html">Notes &amp; troubleshooting</a></td><td>Stopping a run, the physics list, and what the error messages mean</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>A first run</h2>
+
+<ol class="steps">
+  <li><strong>Build (CMAKE + MAKE).</strong> Wait for the green &ldquo;Build finished&rdquo; message.</li>
+  <li>Set <strong>No of events</strong> to something small, like <code>10</code>, and leave <strong>Visualisation</strong> ticked.</li>
+  <li><strong>Run Simulation.</strong> The Geant4 viewer opens; close it to continue.</li>
+  <li><strong>Plot spectrum.</strong> A canvas opens with the raw spectrum in black and a Gaussian-broadened version in green, on a log-y axis.</li>
+  <li><strong>Export to ASCII file.</strong></li>
+</ol>
+
+<p>
+  You only need to rebuild when the simulation's C++ source changes — not when you change
+  parameters in the GUI.
+</p>
+
+<div class="note">
+  <p>
+    <strong>Visualisation switches itself off above 100 events.</strong> Drawing every track
+    would be unusably slow. GARUDA unticks the box for you and says so in the terminal.
+  </p>
+</div>
+
+<footer>
+  The full terminal output of the most recent simulation is written to
+  <code>sim_run_log.txt</code> in the project root. It is overwritten by every run — including
+  each individual step of a batch sweep, so after a sweep it describes only the last step.
+</footer>
+
+</div>
+</body>
+</html>

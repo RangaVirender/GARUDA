@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GARUDA — Panels</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <h1><a class="home" href="../help.html">GARUDA</a></h1>
+    <p class="tagline">Geant4 And Root-based Utility for Detection and Analysis</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="pagenav">
+  <a href="../help.html">Overview</a>
+  <a href="controls.html">Controls</a>
+  <a href="panels.html" class="here">Panels</a>
+  <a href="batch.html">Batch mode</a>
+  <a href="files.html">Files</a>
+  <a href="notes.html">Notes &amp; troubleshooting</a>
+</nav>
+
+<h2 id="panels">The two panels</h2>
+
+<h3>Information</h3>
+
+<p>
+  Under <strong>Primary functions</strong>, and always visible — including while a run or a batch
+  is in progress. It holds the numbers that cannot be read off the entry fields themselves,
+  one per line, each with its own description:
+</p>
+
+<pre><code>Source at: (Y 5, Z 0) cm from the origin
+Detector 2 of 3 (the entries below are its own)
+Source to crystal center: 1.97 in / 5 cm
+Source to crystal face: 0.984 in / 2.5 cm
+Source to Al cover face: 0.945 in / 2.4 cm
+Source to wall: 0.197 in / 0.5 cm
+Wall to crystal centre: 1.77 in / 4.5 cm</code></pre>
+
+<p>
+  Every distance is quoted in <strong>inches and centimetres together</strong>, whichever unit it
+  was entered in, so values from different unit selectors can be compared directly. The Al cover
+  and wall lines appear only when those components are on. The wall-to-crystal line appears
+  only when this detector is actually behind a wall, i.e. on +x or -x (angle 90&deg;, azimuth 0 or
+  180), the two axes the discs sit on. Anywhere else neither disc shadows it and the difference of
+  the two distances would mean nothing, which the panel says instead. The single <em>Source to
+  wall</em> figure describes both discs: they are the same distance either side of the source.
+</p>
+
+<p>
+  <strong>Source at</strong> appears only while the <strong>Src Y / Src Z</strong> entries (on
+  the Detector column's Source distance row) hold something other than <code>(0, 0)</code>
+  &mdash; the origin every run used before that control existed. There is no X to show: it stays
+  fixed at the origin. The other distances above are still measured from the origin, not from
+  here: moving the source changes where GARUDA actually emits primaries from, not where the
+  detectors, wall, ladder or table are placed.
+</p>
+
+<p>
+  With more than one detector the panel describes the one selected in
+  <strong>Editing detector</strong>, and says so on its first line — select another detector to
+  read its distances. With a single detector that line is absent and the panel reads as it always
+  has.
+</p>
+
+<p>
+  After an <strong>Export to ASCII file</strong>, the panel also carries that export's geometry
+  and efficiencies — the same numbers written into the file's header, so the two can never
+  disagree:
+</p>
+
+<pre><code>Solid angle at source: 0.1234 sr
+Face-to-source distance: 2.5 cm
+Total eff: 1.234 % abs / 12.56 % int
+Photopeak 661.7 (661.7 keV): 0.4561 % abs / 4.643 % int</code></pre>
+
+<p>
+  <strong>Solid angle</strong> is the angle &Omega; the crystal face subtends at the source — the
+  disc approximation the efficiencies below it use. <strong>abs</strong> is per decay;
+  <strong>int</strong> is intrinsic, i.e. per gamma that geometrically reaches the face
+  (absolute &divide; &Omega;/4&pi;). <em>Total</em> counts every event depositing any energy at
+  all; the photopeak line is the isotope's primary gamma line (its first table entry) or, for a
+  beam source, the beam energy. These stay on screen until the next export, so they describe the
+  named export rather than whatever the entries currently say. Each detector gets its own set,
+  since each has its own crystal and its own distance from the source; the panel shows the
+  selected detector's.
+</p>
+
+<p>
+  With <strong>Fit peak</strong> ticked under <strong>Analysis</strong>, the panel also carries
+  what the last plot's fit found in the window you gave it — one line per peak, under a heading
+  naming the window and the model that was fitted:
+</p>
+
+<pre><code>Peak fit 0.6-0.73 MeV
+   (1 peak, linear baseline)
+Det 1: 0.6617 MeV, FWHM 0.0463 MeV
+   7.00 % resolution, 1e+05 counts</code></pre>
+
+<p>
+  Energies are in MeV throughout — the fit range you type, the centroid that comes back and the
+  spectrum's own x axis are all the same unit, as is the coincidence gate's window.
+  <strong>Centroid</strong> and <strong>FWHM</strong> come from the fitted Gaussian, the per cent
+  in brackets is the resolution (FWHM &divide; centroid), and <strong>counts</strong> is the
+  Gaussian's own area with the baseline under it taken out — the peak's counts, not the window's. On the plot the fit is the solid violet curve and its baseline the dashed violet line under it, so what was subtracted can be checked by eye.
+  The fit runs on the resolution-broadened curve, since a raw Geant4 photopeak is one bin wide and
+  has no width to measure. Every plotted spectrum is fitted; the panel shows the selected
+  detector's peaks (and the summed curve's, which belongs to no detector), while the terminal
+  carries them all with their uncertainties and the fit's &chi;&sup2;/ndf.
+</p>
+
+<h3>Control Info</h3>
+
+<p>
+  Under <strong>Analysis</strong>, and blank until you click something. Almost every label,
+  checkbox, radio button and entry field in the window is clickable: clicking one writes an
+  explanation of <em>that</em> control here, wrapped to the panel's width. It is the fastest way
+  to answer &ldquo;what does this field actually do?&rdquo; without leaving the window for this
+  page.
+</p>
+
+<footer>
+  The full terminal output of the most recent simulation is written to
+  <code>sim_run_log.txt</code> in the project root. It is overwritten by every run — including
+  each individual step of a batch sweep, so after a sweep it describes only the last step.
+</footer>
+
+</div>
+</body>
+</html>

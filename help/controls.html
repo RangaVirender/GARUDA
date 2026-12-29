@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GARUDA — Controls</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <h1><a class="home" href="../help.html">GARUDA</a></h1>
+    <p class="tagline">Geant4 And Root-based Utility for Detection and Analysis</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="pagenav">
+  <a href="../help.html">Overview</a>
+  <a href="controls.html" class="here">Controls</a>
+  <a href="panels.html">Panels</a>
+  <a href="batch.html">Batch mode</a>
+  <a href="files.html">Files</a>
+  <a href="notes.html">Notes &amp; troubleshooting</a>
+</nav>
+
+<h2>The four columns</h2>
+
+<p>
+  <strong>Simulation Parameters</strong> and <strong>Detector</strong> describe what to simulate;
+  <strong>Primary functions</strong> builds and runs it; <strong>Analysis</strong> plots, exports
+  and saves. The last two columns each carry a panel underneath them — the
+  <a href="panels.html">Information and Control Info panels</a>.
+</p>
+
+<h3>Simulation Parameters <span class="col-badge">column 1</span></h3>
+
+<p>
+  Everything about the <em>source</em> lives in this column, including the two pieces that sit
+  between the source and the crystal: the plastic cover the source is mounted in, and the chamber
+  wall. The <strong>Radiation source</strong> frame holds the source itself and everything that
+  describes how it emits. The one exception is <strong>where</strong> the source sits &mdash;
+  <strong>Src Y / Src Z</strong>, which shares a row with <strong>Source distance</strong>
+  in the Detector column (column 2) instead, since the two are naturally read together.
+</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Control</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>Run setup &rarr; Load Settings</td><td>Loads a saved <code>.gset</code> file and applies it to every widget &mdash; see <a href="files.html#saving-loading">Saving and loading parameters</a></td></tr>
+    <tr><td>Help</td><td>Opens this page in your browser</td></tr>
+    <tr><td>Run setup &rarr; CPU Cores</td><td>Threads for <code>make -j</code> <em>and</em> for the simulation itself. Defaults to your <strong>physical</strong> core count (best throughput for a CPU-bound run); you can raise it up to the <strong>logical</strong> processor count to oversubscribe on purpose</td></tr>
+    <tr><td>Run setup &rarr; No of events</td><td>Number of primary particles to generate (1 to 10<sup>8</sup>)</td></tr>
+    <tr><td>Run setup &rarr; Seed</td><td>Random seed for the simulation. <code>0</code> (default) picks a new seed every run, so repeated runs give independent events; a positive value is used as given and repeats a run event for event. <em>Last seed</em> shows the seed the most recent run used (also in the run log and in exported spectra as <code>random_seed_used</code>), and <em>Reuse</em> copies it into the entry</td></tr>
+    <tr><td>Radiation source</td><td><code>Radioactive nuclei</code>, <code>Gamma</code>, <code>Proton</code>, or <code>Neutron</code>, one per row at the top of the frame</td></tr>
+    <tr><td>Energy(keV)</td><td>Energy of the primary particle, on the row below the source buttons and sharing it with <strong>Emit into 2pi only</strong>. Greyed out for nuclei sources, which emit their own fixed lines</td></tr>
+    <tr><td>Emit into 2pi only</td><td>Ticked: the source emits into the half-sphere facing the detector instead of in all directions, so no time is spent tracking the half of an isotropic source that leaves the other way &mdash; roughly half as many events for the same statistics. Emission stays isotropic inside that half-sphere, so the spectrum shape is unchanged; what is lost is anything that would reach the detector only by backscattering off material behind the source (a couple of percent of the total efficiency with the plastic cover or target ladder on, and nothing at all in the photopeak). The half-sphere is <strong>aimed at the detectors</strong>: GARUDA points it along the direction that best covers all of them, which for a single detector in the old zx plane comes out as +x, exactly as before. If the detectors are spread over <em>more</em> than a hemisphere &mdash; two of them on opposite sides of the source, say &mdash; no aim reaches them all, so GARUDA warns and runs the full 4&pi; instead rather than reporting a near-zero efficiency for a detector that is physically fine. Exported efficiencies are divided by the emitted fraction (0.5), so they remain per-decay numbers directly comparable with a 4&pi; run. Greyed out for <code>Radioactive nuclei</code>: there the primary is the ion itself, which is generated at rest and decays on the spot, and the direction of its decay gammas is not GARUDA's to choose</td></tr>
+    <tr><td>Plastic cover</td><td>Ticked: a plastic disc sits over the source. The tick shares its row with the disc's <strong>Dia</strong> and <strong>Thickness</strong>, which grey out when it is unticked</td></tr>
+    <tr><td>Isotope(s)</td><td>Grid of <strong>check</strong> boxes, five per row, listing the fourteen isotopes of <code>src/isotope_table.h</code> (Cs137, Co60, Na22, Na24, Ba133, Sc44, Sc46, O14, Nb94, Y88, Cl38, Cs134, Sb124, Hf181). Tick one for a single run; tick several and <strong>Run Simulation</strong> does one run per ticked isotope (see <a href="batch.html">Batch mode</a>). At least one stays ticked &mdash; unticking the last re-ticks it. Only meaningful for <code>Radioactive nuclei</code>; greyed out otherwise, and the ticks are remembered across the greying-out</td></tr>
+    <tr><td>Chamber wall &rarr; Enabled</td><td>Ticked: two steel or aluminium discs modelling the vessel walls the gammas must pass through &mdash; one on the +x axis and one on -x, faces perpendicular to x, the source between them. They belong to the chamber, so they stay put regardless of where the detectors are: a detector at angle 90 / azimuth 0 or 180 looks through one of them, and any other detector is unshielded, though gammas can still scatter off either wall into it</td></tr>
+    <tr><td>Material (chamber wall)</td><td><code>Steel</code> or <code>Aluminium</code>, on one row captioned <strong>Material</strong>. Greyed out while the wall is off</td></tr>
+    <tr><td>Thickness / Radius / Distance (chamber wall)</td><td>Disc dimensions and how far from the source each disc sits (one at +that distance along x, one at -that), all sharing one unit selector. Greyed out while the wall is off</td></tr>
+    <tr><td>Wooden table &rarr; Enabled</td><td>Ticked: a solid wooden slab is placed under the whole setup &mdash; the bench the detectors and the chamber stand on. Like the chamber wall it belongs to the lab, so it stays put regardless of where the detectors are pointed. It is purely a scatterer and is never read out: gammas that miss the crystals can come back off it into them, so expect a slightly larger low-energy continuum with it on. Off by default</td></tr>
+    <tr><td>Length / Breadth / Height (wooden table)</td><td>Size of the slab along the lab axes: <strong>Length</strong> along the beam (z), <strong>Breadth</strong> across it (x), and <strong>Height</strong> the slab's own vertical thickness (y) &mdash; not the height it stands at, which is the <strong>Y</strong> below. All three share one unit selector, defaulting to cm. Greyed out while the table is off</td></tr>
+    <tr><td>X / Y / Z (wooden table)</td><td>Where the <em>centre</em> of the slab sits, measured from the source at the origin, on a second row with a unit selector of its own. <strong>Y</strong> is normally negative &mdash; the table hangs below the setup &mdash; and the default (0, -30, 0) cm puts a 5 cm top 30 cm under the source. Making Y more negative moves the table away and weakens the scattering it contributes. Greyed out while the table is off</td></tr>
+    <tr><td>Import energy dist. file</td><td>Opens a file picker for a custom energy distribution. <strong>Not yet implemented</strong> &mdash; the chosen file is not currently used by the simulation</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Detector <span class="col-badge">column 2</span></h3>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Control</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>Number of detectors</td><td>How many detectors the setup has, 1 to 32. Each is fully independent &mdash; its own shape, material, dimensions, source distance, angle and aluminium casing &mdash; so a LaBr3 cylinder at 90&deg; can sit beside a bare BGO prism at 45&deg;. Raising the count copies detector 1's settings into each new detector, so usually only the angle needs changing; lowering it keeps what the dropped detectors held, in case the count goes back up. Every run fills one spectrum per detector and <strong>Export to ASCII file</strong> writes one file per detector</td></tr>
+    <tr><td>Editing detector</td><td>Which detector every control below refers to. This column holds <strong>one</strong> set of controls and they always describe the selected detector; the others' settings are kept and come back when you select them again. It changes nothing about the simulation &mdash; every detector is built and read out whichever one is on screen &mdash; but it does decide which detector a <strong>Source distance</strong> or <strong>Detector length</strong> sweep drives, and whose material picker a multi-material batch runs over. Buttons past the current count are greyed out</td></tr>
+    <tr><td>Shape</td><td><code>Cylinder</code>, <code>Box</code>, <code>Sphere</code>, <code>Hexagonal prism</code>, <code>Pentagonal prism</code>, <code>Tapered hexagon</code> or <code>Tapered pentagon</code>, two per row. The two <strong>tapered</strong> shapes are truncated pyramids &mdash; solid crystals growing from a small source-facing face to a larger back one, so their side faces lie in planes through the source and a ring of them closes into a shell. Twenty tapered hexagons and twelve tapered pentagons are exactly the elements of a truncated-icosahedron 4&pi; array</td></tr>
+    <tr><td>Material(s)</td><td><strong>Check</strong> boxes over the six materials of <code>src/material_table.h</code>: <code>NaI:Tl</code>, <code>LaBr3:Ce</code>, <code>CeBr3</code>, <code>HPGe</code>, <code>BGO</code>, <code>LaCl3:Ce</code>. Like the isotope picker, several ticked means one run per ticked material, and at least one stays ticked</td></tr>
+    <tr><td>Dimensions &rarr; Diameter</td><td>Cylinder only: read the two radius entries below as <strong>diameters</strong> instead. Reset and greyed out for every other shape</td></tr>
+    <tr><td>Detector length</td><td>Cylinder/box/prism/taper length &mdash; the depth along the source&ndash;detector line, i.e. how much material the gammas travel through. Unused for spheres</td></tr>
+    <tr><td>Inner radius / Outer radius</td><td>Radii; inner <code>0</code> gives a solid volume. For a box these become <strong>breadth</strong> and <strong>height</strong>; for a hexagonal or pentagonal prism they are flat-to-centre (apothem) distances. For a <strong>tapered</strong> shape they are not inner and outer radii at all but the <strong>front</strong> (source-facing) and <strong>back</strong> apothems of the truncated pyramid, which is always solid &mdash; the captions say so when one is selected, and either end may be the wider. Both are transverse to the source&ndash;detector line. Length and both radii share one unit selector (default <code>in</code>), and all three captions are rewritten to match the chosen shape</td></tr>
+    <tr><td>Source distance</td><td>Distance from the source to the <strong>centre</strong> of this detector's crystal, with its own unit selector. The source (the target) sits at the origin of the simulated world and the detector is placed this far from it, in the direction set by <strong>Detector angle</strong> below. Each detector has its own</td></tr>
+    <tr><td>Src Y / Src Z</td><td>Where the source itself sits, measured from the world origin, sharing the <strong>Source distance</strong> row and with a unit selector of its own (default cm). Unlike everything else on this row it is <strong>not</strong> per detector &mdash; one source position applies to the whole setup, so switching <strong>Editing detector</strong> leaves it untouched. <code>(0, 0)</code>, the default, is the origin every run used before this control existed. Moving it does <strong>not</strong> move the detectors, plastic cover, target ladder, chamber wall or wooden table &mdash; each of those keeps the position it is otherwise given; only where GPS actually emits primaries from changes. There is no <strong>X</strong> entry: with the default single on-axis detector (angle 90&deg;, azimuth 0), an X offset of the source would be equivalent to changing that detector's own <strong>Source distance</strong> right next to it, so Y and Z are what actually let you see a detector respond to the source moving sideways of the line it sits on. Always editable, with no on/off tick of its own</td></tr>
+    <tr><td>Angle(deg)</td><td>How far this detector sits from the <strong>beam axis (+z)</strong>, in degrees &mdash; the polar angle, the scattering angle the setup is quoted in. <code>90</code> is the default: square-on to the beam, which puts the detector on <strong>+x</strong>. <code>0</code> would place it downstream along the beam itself and <code>135</code> at a backward angle. Only the detector and its Al casing move &mdash; the source, plastic cover and target ladder are fixed in the lab frame. The entry accepts <code>-180</code> to <code>180</code>: a <strong>negative</strong> angle is not a new direction but the mirror of the positive one, <code>-t</code> being the same place as angle <code>t</code> with the azimuth turned by 180&deg;. It is there so a pair quoted in the lab as &plusmn;135&deg; can be typed as written, without converting the sign into an azimuth</td></tr>
+    <tr><td>Azimuth(deg)</td><td>Which way round the beam axis the detector sits, sharing the row with the angle. It is measured in the xy plane from <strong>+x towards +y</strong>, the right-handed way round the beam. <code>0</code> (the default) is the zx plane on the +x side &mdash; where every detector was before this entry existed, so leaving it at 0 reproduces the old geometry exactly. <code>180</code> puts the detector on the <strong>opposite side of the source</strong>, which together with angle 90 makes a pair facing each other across the target; <code>90</code> lifts it straight out of that plane. The two angles together reach anywhere on the sphere around the source. The entry accepts <code>-360</code> to <code>360</code> &mdash; a <strong>negative</strong> azimuth is the same turn taken the other way round the beam, so <code>-90</code> and <code>270</code> are one and the same position.
+    <br>Both angles are used as plain trigonometry when the direction is built, so any value in range gives a valid geometry and nothing is clamped or wrapped. The one thing to know is that two equivalent spellings of the same position (<code>-135</code>/azimuth <code>0</code> and <code>135</code>/azimuth <code>180</code>) count as <em>different</em> setups for the run record on the <a href="files.html">Files</a> page, so they do not share a saved spectrum</td></tr>
+    <tr><td>Roll(deg)</td><td>Which way <strong>up</strong> this detector is where it sits &mdash; a turn about the detector's <strong>own axis</strong>, sharing the row with the other two angles. The angle and azimuth say where the detector is; the roll leaves that untouched and spins the crystal in place. A cylinder or a sphere looks the same from every side, so for those it changes nothing; for a <strong>box</strong> it swings the breadth and height directions round the axis, and for a <strong>hexagon, pentagon or taper</strong> it turns the flats. That is what an array of tapered polygons needs: the crystals only mate face to face when each is rolled to line its flats up with its neighbours', which is how the 32-crystal 4pi array in <code>saved_parameters/</code> closes into a shell. <code>0</code> (the default) is the orientation the other two angles give on their own, so leaving it there reproduces every setup made before the entry existed. The entry accepts <code>-360</code> to <code>360</code>, and the turn is right-handed about the detector axis &mdash; looking outwards from the source along it, a positive roll turns the crystal clockwise. A roll of 360/sides brings a polygon back onto itself</td></tr>
+    <tr><td>Aluminium cover &rarr; Enabled</td><td>Ticked: an Al can surrounds the crystal, taking the crystal's own cross-section &mdash; a tube around a cylinder, a five- or six-sided shell around a prism or a taper (tapering with it, so the gap is constant down its length), with a plate of the same thickness closing the front and tapering on the same slope. That last part matters in an array: a flat plate would carry the shell's widest apothem a thickness further towards the source, where the neighbouring detectors have closed in, and hold the cans apart at their corners &mdash; following the slope keeps shell and plate one continuous frustum, so a shell of them meets flush along its whole length. Not built for a box or a sphere. The tick shares a row with the casing's <strong>Thickness</strong> and <strong>Crystal gap</strong>, which grey out when it is unticked</td></tr>
+    <tr><td>Target ladder &rarr; Enabled</td><td>Ticked: a square plate with a central hole, at the source position, modelling the ladder the target is mounted on. Off by default</td></tr>
+    <tr><td>Ladder material</td><td><code>Copper</code>, <code>Aluminium</code>, or <code>Tantalum</code> (the default). Greyed out while the ladder is off</td></tr>
+    <tr><td>Side / Hole dia. / Thickness (target ladder)</td><td>Plate dimensions, sharing one unit selector. Greyed out while the ladder is off</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  The <strong>chamber wall</strong> and the <strong>plastic cover</strong> are not in this column
+  &mdash; they sit with the source in column 1, since neither belongs to a detector or moves with
+  one. The <strong>target ladder</strong> is the same kind of piece and is likewise shared by
+  every detector, though it is laid out here.
+</p>
+
+<p>
+  Everything else in this column belongs to the detector named in <strong>Editing detector</strong>
+  and only to it. Switching detectors swaps the whole column over; nothing is lost, and the
+  Information panel in column 3 follows the selection too.
+</p>
+
+<p>
+  Dimensions carry <strong>mm / cm / in</strong> radio buttons, and GARUDA converts each value to
+  whatever unit the simulation expects. Dimensions on a shared row use a single selector between
+  them: detector length and both radii, Al thickness and gap, plastic diameter and thickness, the
+  three ladder dimensions, and the three chamber-wall ones. Source distance has a selector of its
+  own. Each detector remembers its own unit choices along with its values.
+</p>
+
+<p>
+  Under each dimension entry a small line repeats the same value in the other measuring system:
+  <strong>inches</strong> while the selector is on <code>mm</code> or <code>cm</code>, and
+  <strong>centimetres</strong> while it is on <code>in</code>. It is display only — it follows
+  what you type and cannot be edited — and it is there for the mixed-unit datasheets these
+  dimensions come from, e.g. a crystal quoted in inches next to a casing quoted in mm.
+</p>
+
+<div class="note">
+  <p>
+    <strong>Where the axes are.</strong> The source sits at the origin and the beam runs along
+    <strong>+z</strong>, so <strong>Angle</strong> and <strong>Azimuth</strong> are the textbook
+    spherical pair: the angle is the polar angle from +z, the azimuth runs in the xy plane from
+    +x towards +y. These are exactly the axes the Geant4 viewer draws with <strong>Show axes</strong>
+    &mdash; <span style="color:#c0392b"><strong>red&nbsp;= +x</strong></span>,
+    <span style="color:#27ae60"><strong>green&nbsp;= +y</strong></span>,
+    <span style="color:#2980b9"><strong>blue&nbsp;= +z</strong></span> &mdash; so the beam is blue,
+    a detector at the default angle&nbsp;90 / azimuth&nbsp;0 sits on red, and raising the azimuth
+    swings it towards green. The chamber walls straddle the x (90&deg;) axis, one either side of the source, and the plastic cover stays on +x;
+    the target ladder lies in the xy plane with its hole on the beam. <strong>Roll</strong> is the
+    third angle and belongs to the detector rather than to the lab: it turns the crystal about the
+    axis those two point along, which moves nothing and matters only for a crystal that is not
+    round.
+  </p>
+</div>
+
+<div class="note">
+  <p>
+    For cylinders, spheres, and hexagonal prisms, the inner radius must be
+    <strong>strictly less than</strong> the outer radius (a box uses these two fields as
+    breadth/height instead, so it's exempt). GARUDA refuses to run otherwise.
+  </p>
+</div>
+
+<h3>Primary functions <span class="col-badge">column 3</span></h3>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td>Clear build folder</td><td>Empties <code>src/build</code>. Use before a clean rebuild</td></tr>
+    <tr><td>Build (CMAKE + MAKE)</td><td>Runs <code>cmake</code> then <code>make -j&lt;cores&gt;</code>, stopping at the first failure</td></tr>
+    <tr><td>Visualisation</td><td>Ticked: opens the Geant4 viewer during the run</td></tr>
+    <tr><td>Show axes</td><td>Draws axes and a scale bar in the viewer</td></tr>
+    <tr><td>&hellip; wireframe</td><td>Draw that volume as wireframe instead of solid. The world volume is always wireframe</td></tr>
+    <tr><td>Batch mode</td><td>Run one simulation per step across a range — see below</td></tr>
+    <tr><td>Run Simulation</td><td>Starts the run. Turns red and becomes <strong>Stop Simulation</strong> (or <strong>Stop Batch</strong> during a sweep) while one is in progress; clicking it kills the running simulation immediately</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  The four visualisation sub-options grey out when <strong>Visualisation</strong> is
+  unticked, because nothing draws them.
+</p>
+
+<h3>Analysis <span class="col-badge">column 4</span></h3>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td>Plot detectors (0 = all, max 6)</td><td>Six boxes, one detector number each, choosing which of the last run's detectors to overlay &mdash; six is the limit on how many curves/colours the canvas can tell apart. Left at 0, the file's own detectors are plotted, up to the same six. Export writes only the detectors plotted here</td></tr>
+    <tr><td>Plot spectrum</td><td>Merges the per-thread ROOT files and draws the spectrum. The green curve's broadening is derived automatically from the detector material used in the last run &mdash; nothing to configure</td></tr>
+    <tr><td>Plot only broadened spec</td><td>Draws each spectrum's resolution-broadened curve only, leaving the raw one off the plot. The raw spectra are still built and still exported &mdash; this changes the canvas, not the files</td></tr>
+    <tr><td>Linear y scale</td><td>Linear counts axis instead of the default logarithmic one. Log shows photopeak and continuum together; linear is the one to use when the peak itself is the subject, and when fitting &mdash; a straight baseline only looks straight on a linear axis</td></tr>
+    <tr><td>Detector sum &rarr; Sum detectors</td><td>Draws one further spectrum, in red, of the energy several detectors deposited <strong>together</strong> in the same event (add-back) &mdash; recovers photopeak counts from a photon that Compton-scattered between crystals. Runs over the detectors ticked in <strong>Sum these</strong> below, or every detector in the file if none are ticked. Ignored during a batch run</td></tr>
+    <tr><td>Detector sum &rarr; plot only sum spec</td><td>Draws the summed spectrum alone, with no curve for any individual detector, and Export then writes only that one file. Has no effect unless <strong>Sum detectors</strong> is ticked</td></tr>
+    <tr><td>Detector sum &rarr; Sum these (none = all)</td><td>One tick per detector the setup can hold, choosing which detectors <strong>Sum detectors</strong> adds together &mdash; independent of which detectors are plotted above, so a group can be summed while a different detector's singles spectrum is shown beside it. At least two must be selected (or implied by "none ticked = all") for there to be anything to sum</td></tr>
+    <tr><td>Coincidence gate &rarr; Coincidence with det (0 = off)</td><td>Plots each selected detector's spectrum using only the events where <strong>this</strong> detector also fired, instead of every event &mdash; e.g. gating detector 1 on detector 2 keeps only the events where one photon deposited energy in both. 0 turns the gate off. Applies to the sum as well, and is ignored during a batch run</td></tr>
+    <tr><td>Coincidence gate &rarr; Energy gating window, min / max (MeV)</td><td>The energy the gating detector above must have deposited for the event to count, in MeV on the spectrum's own axis. Min alone (max left at 0) is a plain threshold; both together gate on a window, e.g. around a peak. Has no effect unless a gating detector is set above</td></tr>
+    <tr><td>Fit peak</td><td>Fits the energy window below with one Gaussian (or two) over a linear or quadratic baseline, draws the fit and its baseline over the spectrum in violet, and reports centroid, FWHM, resolution and peak counts in the Information panel. Fitted on the broadened curve &mdash; a raw Geant4 photopeak is one bin wide and has no width to measure</td></tr>
+    <tr><td>Fit range, min / max (MeV)</td><td>The window the fit runs over, in the spectrum's own axis unit. Leave a few FWHM of baseline each side of the peak &mdash; the baseline is measured from the window's ends</td></tr>
+    <tr><td>Export to ASCII file</td><td>Writes the spectrum and efficiencies to <code>exported_spectra/</code>. Stays disabled until a spectrum has been plotted</td></tr>
+    <tr><td>Save Settings</td><td>Saves every widget's value to a <code>.gset</code> file &mdash; see <a href="files.html#saving-loading">Saving and loading parameters</a></td></tr>
+    <tr><td>Exit</td><td>Closes GARUDA</td></tr>
+  </tbody>
+</table>
+</div>
+
+<footer>
+  The full terminal output of the most recent simulation is written to
+  <code>sim_run_log.txt</code> in the project root. It is overwritten by every run — including
+  each individual step of a batch sweep, so after a sweep it describes only the last step.
+</footer>
+
+</div>
+</body>
+</html>

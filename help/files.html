@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GARUDA — Settings and output files</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <h1><a class="home" href="../help.html">GARUDA</a></h1>
+    <p class="tagline">Geant4 And Root-based Utility for Detection and Analysis</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="pagenav">
+  <a href="../help.html">Overview</a>
+  <a href="controls.html">Controls</a>
+  <a href="panels.html">Panels</a>
+  <a href="batch.html">Batch mode</a>
+  <a href="files.html" class="here">Files</a>
+  <a href="notes.html">Notes &amp; troubleshooting</a>
+</nav>
+
+<h2 id="saving-loading">Saving and loading parameters</h2>
+
+<p>
+  <strong>Save Settings</strong> writes every widget's current value to a plain-text
+  <code>.gset</code> file (one <code>key = value</code> line per setting), so a configuration
+  can be reproduced exactly later without re-entering it by hand. A file dialog opens defaulting
+  to the <code>saved_parameters/</code> folder, which is created the first time you save; you can
+  browse elsewhere if you prefer. Declining an overwrite prompt returns you to the dialog with
+  the same name pre-filled, instead of abandoning the save.
+</p>
+
+<p>
+  <strong>Load Settings</strong> opens the same kind of file dialog and applies every value it
+  finds back onto the matching widget, then re-runs whichever checks and greying-out logic
+  normally follow an interactive change (shape, source, visualisation, and batch state all
+  refresh to match). Unknown or missing keys are left at the GUI's current value, so a hand-edited
+  file that only lists the settings you care about still loads fine. A numeric field whose value
+  in the file doesn't actually parse as a number (a typo, a stray comma) is likewise left at its
+  default, with a warning printed to the terminal naming the field, rather than silently becoming
+  zero. GARUDA also validates the loaded configuration immediately and prints an error to the
+  terminal if it isn't runnable &mdash; inner radius &ge; outer radius, an event or thread count
+  below 1, an invalid batch range, or every isotope/material box left unticked (which the pickers
+  themselves never allow, but a hand-edited file can) &mdash; the same checks
+  <strong>Run Simulation</strong> applies, just surfaced right away instead of waiting for you to
+  click Run.
+</p>
+
+<h2>Output files</h2>
+
+<h3 id="filenames">How spectra are named</h3>
+
+<p>
+  A spectrum filename carries the <strong>five parameters worth scanning a directory listing
+  for</strong>, followed by a six-character hash covering <em>every</em> parameter of the run:
+</p>
+
+<pre><code>exported_spectra/g662_NaI_cyl_1.00x1.00in_98.73cm_709692.ascii
+                 └─┬─┘ └┬┘ └┬┘ └────┬────┘ └──┬──┘ └──┬──┘
+        source ────┘    │   │       │         │       └── hash of all parameters
+        material ───────┘   │       │         └── source-to-face distance
+        shape ──────────────┘       └── outer radius × length</code></pre>
+
+<ul>
+  <li><strong>Source</strong> &mdash; a beam source shows its particle letter
+    (<code>g</code>/<code>p</code>/<code>n</code> for gamma/proton/neutron) and its energy in keV
+    with no decimal places; a radioactive nuclei run shows the isotope name instead
+    (<code>Cs137</code>, <code>Co60</code>, &hellip;).</li>
+  <li><strong>Shape</strong> is abbreviated <code>cyl</code>/<code>sph</code>/<code>hex</code>;
+    box stays <code>box</code>.</li>
+  <li><strong>Size</strong> is outer radius &times; length in inches. The inner radius is left to
+    the hash &mdash; annular crystals are the exception, and a leading <code>0.00x</code> on every
+    other run buys nothing.</li>
+  <li><strong>Distance</strong> is <em>not</em> the raw source-to-detector-centre distance entered
+    in the GUI, but the distance from the source to whichever surface actually faces it: the Al
+    cover's outer surface when the Al casing is on (the closest surface to the source), otherwise
+    the crystal's own face &mdash; except for an annular/hollow crystal (inner radius &gt; 0),
+    where there's no single face across the hole, so the crystal's centre distance is reported
+    instead.</li>
+  <li><strong>Hash</strong> &mdash; six hex characters derived from the complete parameter set:
+    event count, detector angle, every other detector in the setup, and the on/off state and
+    every dimension of the Al casing, plastic cover, target ladder and chamber wall. Two files
+    with the same hash were produced by the same configuration; two with different hashes were
+    not. It is reproducible across machines and ROOT versions, so it is a reliable way to tell
+    whether a spectrum from months ago is comparable to one you just ran.</li>
+</ul>
+
+<p>
+  The name is about 45 characters and <strong>stays that length however many optional components
+  are added to GARUDA later</strong>, because everything beyond the five slots is absorbed by the
+  fixed-width hash. The parameters left out of the name aren't lost: the file itself carries all
+  of them (see below).
+</p>
+
+<h3>Several detectors</h3>
+
+<p>
+  Each detector records its own spectrum, and each gets its own file &mdash; they have different
+  crystals at different distances, so there is no single set of efficiencies that would describe
+  them all. The run's name gains an <code>_x&lt;N&gt;det</code> token saying how many detectors
+  there were, and each file adds a <code>_det&lt;k&gt;</code> suffix:
+</p>
+
+<pre><code>exported_spectra/g3562_LaBr3_cyl_1.75x6.00in_40.00cm_x3det_a1b2c3_det1.ascii
+exported_spectra/g3562_LaBr3_cyl_1.75x6.00in_40.00cm_x3det_a1b2c3_det2.ascii
+exported_spectra/g3562_LaBr3_cyl_1.75x6.00in_40.00cm_x3det_a1b2c3_det3.ascii</code></pre>
+
+<p>
+  The five named slots describe <strong>detector 1</strong> &mdash; there is no way to spell three
+  different crystals into a name that stays scannable &mdash; but the hash still covers every
+  detector, and each file's own header spells out the geometry, solid angle and efficiencies of
+  the detector it belongs to. With a single detector none of this appears and names are exactly
+  what they always were.
+</p>
+
+<div class="note">
+  <p>
+    <strong>Nothing is ever overwritten.</strong> Identical parameters produce an identical
+    filename &mdash; that's what the hash guarantees &mdash; so re-running the same configuration
+    would otherwise clobber the earlier spectrum. Instead, GARUDA takes the next free
+    <code>_002</code>, <code>_003</code>, &hellip; suffix. Same physics, different statistics,
+    both files kept.
+  </p>
+</div>
+
+<h3>What's inside an exported spectrum</h3>
+
+<p>
+  <code>exported_spectra/&lt;name&gt;.ascii</code> opens with when it was exported, its config
+  hash, and then <strong>every parameter of the run</strong> as <code>#|</code> lines, so the file
+  is self-describing even though the filename is deliberately short:</p>
+
+<pre><code># ==== GARUDA spectrum export ====
+# Exported: 31 Jul 2026 03:04:22 PM
+# Config hash: 709692
+# File: g662_NaI_cyl_1.00x1.00in_98.73cm_709692.ascii
+#
+# ---- Full parameter block ----
+# Recover a loadable .gset from it with:
+#   sed -n 's/^#| //p' &lt;this file&gt; &gt; run.gset
+#| [Run settings]
+#| no_of_events = 1000
+#| ...
+#| [Detector]
+#| no_of_detectors = 2
+#|
+#| [Detector 1]
+#| det_shape = cylinder
+#| det_materials = NaI:Tl
+#| det_angle_deg = 90
+#| det_azimuth_deg = 0
+#| det_roll_deg = 0
+#| ...
+#| [Detector 2]
+#| det2_det_shape = hexagon
+#| det2_det_materials = BGO
+#| det2_det_angle_deg = 90
+#| det2_det_azimuth_deg = 180
+#| det2_det_roll_deg = 0
+#| ...
+#</code></pre>
+
+<div class="note">
+  <p>
+    That block is written in the same <code>key = value</code> format as a saved
+    <code>.gset</code> file, behind a distinct <code>#|</code> marker so it can be lifted straight
+    back out. The one-line recipe in the header
+    (<code>sed -n 's/^#| //p' spectrum.ascii &gt; run.gset</code>) gives you a settings file that
+    <a href="files.html#saving-loading"><strong>Load Settings</strong></a> will apply to the GUI &mdash;
+    so <em>any</em> exported spectrum can be reproduced without having kept its
+    <code>.gset</code> around. Every line still starts with <code>#</code>, so gnuplot, ROOT and
+    <code>numpy.loadtxt</code> skip the whole block as a comment either way.
+  </p>
+  <p>
+    With several detectors the block lists all of them, so lifting it out of <em>any</em> of the
+    run's files rebuilds the whole setup, not just the detector that file belongs to. Detector 1
+    keeps the unprefixed keys a single-detector file has always used; the rest are prefixed
+    <code>det2_</code>, <code>det3_</code>, &hellip;
+  </p>
+</div>
+
+<p>
+  A prose version of the same parameters follows, with all lengths converted to cm (the
+  <code>#|</code> block reports them in the units GARUDA works in internally &mdash; inches for
+  the crystal, mm for the casing and covers), then a header of derived quantities, then the
+  spectrum:</p>
+
+<pre><code># ---- Simulation parameters ----
+# Source: rad_gamma
+# Particle energy: 662 keV
+# Detector: cylinder, material NaI
+#   Inner radius: 0.000 cm
+#   ...
+# Chamber wall: ON
+#   Material: steel
+#   ...
+# --------------------------------</code></pre>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Quantity</th><th>Definition</th></tr></thead>
+  <tbody>
+    <tr><td>No of events</td><td>Primaries generated, and how many deposited non-zero energy</td></tr>
+    <tr><td>Absolute detection efficiency</td><td>Fraction of primaries depositing <em>any</em> energy at all</td></tr>
+    <tr><td>Face-to-source distance</td><td>Source to the crystal surface facing it &mdash; the entered centre distance less half the detector length (or the outer radius, for a sphere)</td></tr>
+    <tr><td>Geometric fraction</td><td>&Omega;/4&pi; for an on-axis disc of the outer radius at that distance, <code>(1 &minus; d/&radic;(d&sup2;+r&sup2;))/2</code>. Intrinsic efficiencies are absolute ones divided by it</td></tr>
+    <tr><td>Solid angle</td><td>The same geometry as &Omega; itself, in steradians (4&pi; &times; the fraction above) &mdash; the number the Information panel shows</td></tr>
+    <tr><td>Absolute photopeak efficiency</td><td>Counts in the full-energy peak (gamma energy bin &plusmn; 1 bin) over total events</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="note">
+  <p>
+    For radioactive nuclei sources the export lists <strong>every known gamma line of the
+    isotope</strong> (including coincidence sum peaks, e.g. Na22&rsquo;s 1022 and 1785.5 keV),
+    each with its branching ratio and absolute and intrinsic photopeak efficiencies, both per
+    decay and BR-corrected.
+  </p>
+</div>
+
+<p>
+  The spectrum itself is two columns: <strong>bin number</strong> and <strong>counts</strong>.
+  The histogram has 10000 bins spanning 0–10 MeV, so one bin is 1 keV wide and the bin number
+  is numerically the energy in keV.
+</p>
+
+<footer>
+  The full terminal output of the most recent simulation is written to
+  <code>sim_run_log.txt</code> in the project root. It is overwritten by every run — including
+  each individual step of a batch sweep, so after a sweep it describes only the last step.
+</footer>
+
+</div>
+</body>
+</html>

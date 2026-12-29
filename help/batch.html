@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GARUDA — Batch mode</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <h1><a class="home" href="../help.html">GARUDA</a></h1>
+    <p class="tagline">Geant4 And Root-based Utility for Detection and Analysis</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="pagenav">
+  <a href="../help.html">Overview</a>
+  <a href="controls.html">Controls</a>
+  <a href="panels.html">Panels</a>
+  <a href="batch.html" class="here">Batch mode</a>
+  <a href="files.html">Files</a>
+  <a href="notes.html">Notes &amp; troubleshooting</a>
+</nav>
+
+<h2 id="batch">Batch mode</h2>
+
+<p>
+  Batch mode sweeps <strong>one</strong> quantity across a range, running a full simulation at
+  each step and recording the efficiencies of each.
+</p>
+
+<ol class="steps">
+  <li>Tick <strong>Batch mode</strong>.</li>
+  <li>Choose the quantity: <strong>Particle energy</strong>, <strong>Source distance</strong>, <strong>Detector length</strong>, or the source's <strong>Source Y</strong>/<strong>Source Z</strong> position.</li>
+  <li>Fill in <strong>Min</strong>, <strong>Max</strong>, and <strong>Step</strong>.</li>
+  <li><strong>Run Simulation</strong>.</li>
+</ol>
+
+<p>
+  The Min/Max/Step labels show the unit of whichever quantity you picked — the unit follows
+  that quantity's own unit selector, so if source distance is set to <code>mm</code>, the sweep
+  range is in <code>mm</code> too. The entry for the swept quantity greys out, since the sweep
+  supplies its value.
+</p>
+
+<p>
+  Radioactive nuclei emit at fixed energies, so <strong>Particle energy</strong> cannot be
+  swept for them. Selecting a nuclei source moves the selector to <strong>Source
+  distance</strong> automatically.
+</p>
+
+<p>
+  The source's <strong>Y</strong>/<strong>Z</strong> position is measured from the world
+  origin, so unlike the other quantities its Min and Max may be <strong>negative</strong>
+  as well as positive. There is no X quantity to sweep - see <a href="controls.html">Controls</a>
+  for why.
+</p>
+
+<div class="note">
+  <p>
+    <strong>Stop Batch kills the current step immediately</strong>, and also stops the sweep
+    from starting its next step — it doesn't wait for the in-progress simulation to finish
+    first.
+  </p>
+</div>
+
+<p>
+  Each step plots and exports automatically, and one extra file is written to
+  <code>exported_spectra/&lt;name&gt;_batch.txt</code>, with a row per step and per detector:
+</p>
+
+<pre><code># Detector  Energy_keV_or_Isotope  Material  SourceDistance(cm)  DetectorLength(in)  Swept_&lt;quantity&gt;(&lt;unit&gt;)  Geometric_fraction(Omega/4pi)  Absolute_total_efficiency(%)  Intrinsic_total_efficiency(%)  Line1_Energy(keV)  Line1_Absolute_efficiency(%)  Line1_Intrinsic_efficiency(%)  Line2_Energy(keV) ...</code></pre>
+
+<p>
+  The source/distance/length columns are all filled on every row regardless of which one was
+  swept, so the fixed ones stay meaningful alongside the swept one. <strong>Swept_&lt;quantity&gt;</strong>
+  additionally names and carries whatever this batch actually varies, with its unit in the
+  header &mdash; useful when the swept quantity is a <strong>Source Y</strong>/<strong>Source
+  Z</strong> position, which none of the other columns show. A selection batch (several isotopes
+  and/or materials ticked) has no single numeric quantity to report there, so this column instead
+  carries each row's 1-based isotope/material combination number. With several detectors a step
+  contributes one row each, distinguished by the <strong>Detector</strong> column, and the
+  material/distance/length on a row are that detector's own &mdash; the column count therefore
+  stays the same whatever the detector count, which it would not if each detector added columns.
+</p>
+
+<p>
+  A radioactive source can emit several gamma lines (Co60's two photopeaks and their sum peak,
+  say), so rather than collapsing them to the isotope's primary line, one
+  <strong>Line<em>N</em>_Energy/Absolute_efficiency/Intrinsic_efficiency</strong> column triple is
+  reported per line &mdash; a beam source's single energy is <strong>Line1</strong>. The column
+  count is set by the widest isotope this batch can touch (relevant only to a selection batch
+  ticking isotopes with different line counts); a narrower isotope's unused trailing triples read
+  as zero. Every efficiency here, per-line and total alike, is per decay: <strong>absolute</strong>
+  is counts divided by decays outright, and <strong>intrinsic</strong> is that same number divided
+  by the <strong>Geometric_fraction(Omega/4pi)</strong> column &mdash; the fraction of the
+  source's emissions that geometrically hit the detector face &mdash; i.e. per photon that
+  actually reached the crystal rather than per photon emitted. This is the same absolute/intrinsic
+  split the exported <code>.ascii</code> header and the Information panel report per detector; the
+  batch summary just carries it as a row per detector per step instead.
+</p>
+
+<div class="note">
+  <p>
+    <strong>A sweep drives one detector.</strong> A <strong>Source distance</strong> or
+    <strong>Detector length</strong> sweep, and a multi-material batch, apply to the detector
+    selected in <strong>Editing detector</strong>; the others keep their own settings for the
+    whole batch and act as the fixed reference the swept one moves against. A
+    <strong>Particle energy</strong> sweep, or a <strong>Source Y</strong>/<strong>Source
+    Z</strong> sweep, belongs to the source, so it affects all detectors equally.
+  </p>
+</div>
+
+<p>
+  The summary is named on the same five-slots-plus-hash plan as the spectra themselves (see
+  <a href="files.html#filenames">How spectra are named</a>), so a batch and its spectra sort next to each
+  other. The one difference: <strong>the slot whose quantity the batch varies carries a marker
+  instead of a value</strong>, since no single number from one step describes the sweep. The
+  hash likewise covers the fixed parameters plus the sweep definition &mdash; the same geometry
+  swept over two different ranges gives two different hashes, and every step of one sweep agrees
+  on it.
+</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Batch</th><th>Marker</th><th>Example filename</th></tr></thead>
+  <tbody>
+    <tr><td>Energy sweep</td><td><code>Esweep</code> in the source slot</td><td><code>Esweep_LaBr3_cyl_1.75x6.00in_48.20cm_a1b2c3_batch.txt</code></td></tr>
+    <tr><td>Source distance sweep</td><td><code>Dsweep</code> in the distance slot</td><td><code>g3562_LaBr3_cyl_1.75x6.00in_Dsweep_a1b2c3_batch.txt</code></td></tr>
+    <tr><td>Detector length sweep</td><td><code>Lsweep</code> in the size slot</td><td><code>g3562_LaBr3_cyl_1.75xLsweep_48.20cm_a1b2c3_batch.txt</code></td></tr>
+    <tr><td>Source Y/Z sweep</td><td><code>SYsweep</code>/<code>SZsweep</code> in the source slot</td><td><code>SYsweep_LaBr3_cyl_1.75x6.00in_48.20cm_a1b2c3_batch.txt</code></td></tr>
+    <tr><td>Several isotopes and/or materials ticked</td><td><code>isoBatch</code> / <code>matBatch</code></td><td><code>isoBatch_matBatch_cyl_1.75x6.00in_48.20cm_a1b2c3_batch.txt</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  The summary file opens with the batch's start time, its run count, the sweep range in words,
+  and the same full <code>#|</code> parameter block the spectra carry &mdash; taken from the
+  batch's <em>first</em> run, since the swept parameters change row by row and are reported in
+  the columns instead. As with the spectra, an identical sweep re-run is never overwritten: it
+  takes the next free <code>_002</code>, <code>_003</code>, &hellip; suffix.
+</p>
+
+<div class="note">
+  <p>
+    The summary's distance slot is the plain <strong>source-to-detector-centre</strong> distance,
+    unlike a spectrum filename's, which is corrected to the surface facing the source. That's
+    deliberate: the summary's <code>SourceDistance(cm)</code> column reports centre distance, so
+    the filename above the table matches the table underneath it. Don't be surprised when the two
+    numbers differ between a spectrum and its batch summary.
+  </p>
+</div>
+
+<footer>
+  The full terminal output of the most recent simulation is written to
+  <code>sim_run_log.txt</code> in the project root. It is overwritten by every run — including
+  each individual step of a batch sweep, so after a sweep it describes only the last step.
+</footer>
+
+</div>
+</body>
+</html>

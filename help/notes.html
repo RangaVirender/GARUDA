@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GARUDA — Notes and troubleshooting</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <h1><a class="home" href="../help.html">GARUDA</a></h1>
+    <p class="tagline">Geant4 And Root-based Utility for Detection and Analysis</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="pagenav">
+  <a href="../help.html">Overview</a>
+  <a href="controls.html">Controls</a>
+  <a href="panels.html">Panels</a>
+  <a href="batch.html">Batch mode</a>
+  <a href="files.html">Files</a>
+  <a href="notes.html" class="here">Notes &amp; troubleshooting</a>
+</nav>
+
+<h2>Things worth knowing</h2>
+
+<h3>Stopping a run</h3>
+<p>
+  The simulation runs in the background, so the GUI stays responsive and <strong>Run
+  Simulation</strong> (now reading <strong>Stop Simulation</strong> or <strong>Stop
+  Batch</strong>) can be clicked at any point during a run. Stopping sends the simulation
+  process a termination signal and, if it hasn't exited within a couple of seconds, forces it
+  closed. A stopped run produces no spectrum output for that step.
+</p>
+
+<h3>Plot before you export</h3>
+<p>
+  <em>Export to ASCII file</em> reads the histogram that <em>Plot spectrum</em> builds, so
+  the button stays disabled until a spectrum has been plotted.
+</p>
+
+<h3>Physics list and the hadronic environment</h3>
+<p>
+  The simulation registers the physics its source needs and nothing more: EM only for
+  <strong>Gamma</strong>, EM plus radioactive decay for <strong>Radioactive nuclei</strong>, and EM
+  plus decay, elastic and QGSP_BIC_HP hadronic physics for <strong>Proton</strong> and
+  <strong>Neutron</strong>. Those two runs — and only those two — also source
+  <code>src/envHadronic.sh</code> before launching, which clears the NeutronHP and Bertini-cascade
+  overrides so a run starts from Geant4's own defaults whatever the launching shell exported.
+  Gamma and nuclei runs skip it entirely: there is nothing for those variables to affect.
+</p>
+
+<h3>Plotting merges and deletes</h3>
+<p>
+  <em>Plot spectrum</em> merges <code>output_t*.root</code> (one per thread) into
+  <code>output.root</code> with <code>hadd</code>, then deletes the per-thread files. For a
+  run of several million events the pass that sums up geometric hit counts can take a
+  noticeable moment; the window stays responsive throughout rather than appearing to hang.
+</p>
+
+<h2>Troubleshooting</h2>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Symptom</th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td class="err">Cannot find Geant4. Please source geant4.sh</td><td>Geant4's environment isn't sourced in this shell</td></tr>
+    <tr><td class="err">couldnt find GEANT4&hellip;</td><td>Same, but the shared libraries are missing at run time</td></tr>
+    <tr><td class="err">Error: src/build not found</td><td>GARUDA was launched from the wrong directory. Run it from the project root</td></tr>
+    <tr><td class="err">Scoring tree missing</td><td>No simulation has been run yet, or it failed</td></tr>
+    <tr><td class="err">No spectrum plotted yet</td><td>Click <em>Plot spectrum</em> first</td></tr>
+    <tr><td class="err">inner radius should be less than outer radius</td><td>Inner &ge; outer for a cylinder, sphere, or hexagonal prism</td></tr>
+    <tr><td class="err">Invalid batch range/step</td><td>Min &gt; Max, or Step &le; 0</td></tr>
+    <tr><td class="err">No isotope is ticked</td><td>Every isotope checkbox is unticked &mdash; can only happen via a hand-edited <code>.gset</code> file, since the picker itself always keeps one ticked. Tick one and re-run, or re-save the settings</td></tr>
+    <tr><td class="err">No detector material is ticked</td><td>Same as above, for the material picker</td></tr>
+    <tr><td class="err">Number of events/threads must be at least 1</td><td>The corresponding field is 0 or blank &mdash; again typically from a hand-edited <code>.gset</code></td></tr>
+    <tr><td class="warn">&lt;key&gt; = "&hellip;" is not a number, using default &hellip;</td><td>A <code>.gset</code> file has a non-numeric value for that field (a typo, a stray comma). GARUDA falls back to the default and keeps loading rather than stopping cold &mdash; check the field before running</td></tr>
+    <tr><td class="warn">aluminium casing is not supported for shape "box"/"sphere"</td><td><strong>Aluminium cover</strong> was ticked for a box or sphere detector, which has no casing implemented. The run proceeds with that detector uncased</td></tr>
+    <tr><td class="err">Could not determine the simulation's process id - Stop cannot signal it</td><td>Extremely rare: the background simulation process's id could not be read back in time. The simulation keeps running unattended; find and stop it manually (e.g. <code>pkill sim</code>) if needed</td></tr>
+    <tr><td>MAKE fails after editing the simulation</td><td>Try <em>Clear build folder</em>, then <em>Build</em> again</td></tr>
+    <tr><td class="err">Geant4 configuration error mentioning a minimum version</td><td>GARUDA's simulation requires Geant4 11.0 or newer. Check <code>geant4-config --version</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<footer>
+  The full terminal output of the most recent simulation is written to
+  <code>sim_run_log.txt</code> in the project root. It is overwritten by every run — including
+  each individual step of a batch sweep, so after a sweep it describes only the last step.
+</footer>
+
+</div>
+</body>
+</html>
